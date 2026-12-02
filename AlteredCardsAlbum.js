@@ -21,6 +21,9 @@ var imgW=192;
 var imgH=266;
 var bMobile=false;
 isMobile();
+var minIdx=0;
+var maxIdx=1;
+const ribbonSrc='ribbon-new.png';//'ribbon-new-White.png'; //'new_ribbon.png';
 
 function mySearch(MaxColumns){
  if(MaxColumns===null||MaxColumns==undefined||MaxColumns==="undefined"){
@@ -109,9 +112,21 @@ function gridSearch(MaxColumns){
 
    cell=row.insertCell(-1);
    if(bMobile&&nCols==1)
-    cell.innerHTML="<a href='"+CardURL+"'><img src='"+CardID+".jpg' alt='"+CardID+"' style='width:"+(imgW*2)+"px;height:"+(imgH*2)+"px;border-radius:10px;' title=\""+CardID+" "+CardNAME+"\""+(CardCnt>lazyLimit?" loading='lazy'":"")+"><font size='1'><br>"+CardNAME+"</font></a>";
+    cell.innerHTML="<a href='"+CardURL+"'><img id=K"+i+" src='"+CardID+".jpg' alt='"+CardID+"' style='width:"+(imgW*2)+"px;height:"+(imgH*2)+"px;border-radius:10px;' title=\""+CardID+" "+CardNAME+"\""+(CardCnt>lazyLimit?" loading='lazy'":"")+"><font size='1'><br>"+CardNAME+"</font></a>";
    else
-   cell.innerHTML="<a href='"+CardURL+"'><img src='"+CardID+".jpg' alt='"+CardID+"' style='width:"+imgW+"px;height:"+imgH+"px;border-radius:10px;' title=\""+CardID+" "+CardNAME+"\""+(CardCnt>lazyLimit?" loading='lazy'":"")+"><font size='1'><br>"+CardNAME+"</font></a>";
+    cell.innerHTML="<a href='"+CardURL+"'><img id=K"+i+" src='"+CardID+".jpg' alt='"+CardID+"' style='width:"+imgW+"px;height:"+imgH+"px;border-radius:10px;' title=\""+CardID+" "+CardNAME+"\""+(CardCnt>lazyLimit?" loading='lazy'":"")+"><font size='1'><br>"+CardNAME+"</font></a>";
+   
+   if(i>=minIdx && i<=maxIdx){
+    const existingImg = document.getElementById("K"+i);
+    if(existingImg.complete&&existingImg.naturalWidth!== 0) {
+     overlayRibbonToSrc(existingImg,ribbonSrc);
+    }else{
+     existingImg.addEventListener('load', () => {
+      overlayRibbonToSrc(existingImg,ribbonSrc);
+     },{once:true});
+    }
+   }
+
    if(bIsCardID==true){
     var RelatedCards=book.attributes[3].nodeValue;
     if(RelatedCards!=""){
@@ -555,3 +570,22 @@ function resetColors(){
 }
 
 and_opt.addEventListener('click',function resetColors(event){resetManaColors();});
+
+function overlayRibbonToSrc(imgElement,ribbonUrl){
+const ribbonImg=new Image();
+ribbonImg.crossOrigin='anonymous';
+ribbonImg.onload=()=>{
+ const canvas=document.createElement('canvas');
+ const ctx=canvas.getContext('2d');
+ canvas.width=imgElement.naturalWidth;
+ canvas.height=imgElement.naturalHeight;
+ ctx.drawImage(imgElement,0,0);
+ const ribbonWidth=canvas.width*1.5;;
+ const ribbonHeight=(ribbonImg.naturalHeight/ribbonImg.naturalWidth)*ribbonWidth;
+ const x=canvas.width-ribbonWidth;
+ const y=0;
+ ctx.drawImage(ribbonImg,x,y,ribbonWidth,ribbonHeight);
+ imgElement.src=canvas.toDataURL('image/png');
+};
+ribbonImg.src=ribbonUrl;
+}
