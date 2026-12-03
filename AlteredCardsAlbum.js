@@ -23,7 +23,7 @@ var bMobile=false;
 isMobile();
 var minIdx=0;
 var maxIdx=1;
-const ribbonSrc='ribbon-new.png';//'ribbon-new-White.png'; //'new_ribbon.png';
+const ribbonSrc='banner-new.png';
 
 function mySearch(MaxColumns){
  if(MaxColumns===null||MaxColumns==undefined||MaxColumns==="undefined"){
@@ -580,10 +580,12 @@ ribbonImg.onload=()=>{
  canvas.width=imgElement.naturalWidth;
  canvas.height=imgElement.naturalHeight;
  ctx.drawImage(imgElement,0,0);
- const ribbonWidth=canvas.width*1.5;;
- const ribbonHeight=(ribbonImg.naturalHeight/ribbonImg.naturalWidth)*ribbonWidth;
- const x=canvas.width-ribbonWidth;
- const y=0;
+ const ribbonWidth=canvas.width;
+ const ribbonHeight=((ribbonImg.naturalHeight/ribbonImg.naturalWidth)*ribbonWidth);
+ //const x=canvas.width-ribbonWidth;
+ //const y=0;
+ const x=0;
+ const y=canvas.height-ribbonHeight;
  ctx.drawImage(ribbonImg,x,y,ribbonWidth,ribbonHeight);
  imgElement.src=canvas.toDataURL('image/png');
 };
